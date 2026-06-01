@@ -1,5 +1,5 @@
 {
-  "name": "opencode-token-dashboard",
+  "name": "@kuso_zz/opencode-token-dashboard",
   "version": "0.1.2",
   "description": "Token usage dashboard for OpenCode TUI sidebar",
   "type": "module",
