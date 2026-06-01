@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Token usage dashboard for OpenCode TUI sidebar",
   "type": "module",
+  "files": ["src", "bin", "README.md"],
   "exports": {
     "./tui": "./src/tui.tsx"
   },
