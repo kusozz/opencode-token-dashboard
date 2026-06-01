@@ -3,13 +3,23 @@
   "version": "0.1.0",
   "description": "Token usage dashboard for OpenCode TUI sidebar",
   "type": "module",
-  "files": ["src", "bin", "README.md"],
+  "files": [
+    "src",
+    "bin",
+    "README.md"
+  ],
   "exports": {
     "./tui": "./src/tui.tsx"
   },
   "bin": {
-    "opencode-token-dashboard": "./bin/setup.js"
+    "opencode-token-dashboard": "bin/setup.js"
   },
-  "keywords": ["opencode", "plugin", "token", "dashboard", "tui"],
+  "keywords": [
+    "opencode",
+    "plugin",
+    "token",
+    "dashboard",
+    "tui"
+  ],
   "license": "MIT"
 }
