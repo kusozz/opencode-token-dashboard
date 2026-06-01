@@ -1,6 +1,6 @@
 {
   "name": "opencode-token-dashboard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Token usage dashboard for OpenCode TUI sidebar",
   "type": "module",
   "files": [
