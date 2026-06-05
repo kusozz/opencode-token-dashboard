@@ -4,7 +4,7 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 
 const TUI_PATH = join(homedir(), ".config", "opencode", "tui.json")
-const PLUGIN_NAME = "opencode-token-dashboard"
+const PLUGIN_NAME = "@kuso_zz/opencode-token-dashboard"
 
 let cfg
 if (existsSync(TUI_PATH)) {
@@ -16,7 +16,7 @@ if (existsSync(TUI_PATH)) {
 cfg.$schema = cfg.$schema ?? "https://opencode.ai/tui.json"
 cfg.plugin = cfg.plugin ?? []
 
-const exists = cfg.plugin.some((p: any) => {
+const exists = cfg.plugin.some((p) => {
   if (typeof p === "string") return p === PLUGIN_NAME
   if (Array.isArray(p)) return p[0] === PLUGIN_NAME
   return false

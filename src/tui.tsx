@@ -1,6 +1,8 @@
 /** @jsxImportSource @opentui/solid */
 import { createMemo, createResource, createSignal, Show, For } from "solid-js"
 import type { TuiPlugin, TuiPluginApi, TuiPluginModule } from "@opencode-ai/plugin/tui"
+import { homedir } from "node:os"
+import { join } from "node:path"
 
 const fmt = (n: number): string =>
   n >= 1_000_000 ? (n / 1_000_000).toFixed(2) + "M"
@@ -27,10 +29,16 @@ const shortModel = (m: string): string => {
   } catch { return m.split("-").pop() ?? m }
 }
 
+const zh = () => (process.env.LANG ?? "").startsWith("zh")
+
+const L = () => zh()
+  ? { title: "Token 用量", in: "输入", out: "输出", cache: "缓存", req: "条", t: { today: "今日", "7d": "7天", "30d": "30天" } }
+  : { title: "Token Usage", in: "Input", out: "Output", cache: "Cache", req: "req", t: { today: "Today", "7d": "7d", "30d": "30d" } }
+
 const TABS = ["today", "7d", "30d"] as const
 type Range = (typeof TABS)[number]
 
-const DB = process.env.HOME + "/.local/share/opencode/opencode.db"
+const DB = process.env.OPENCODE_DB ?? join(homedir(), ".local", "share", "opencode", "opencode.db")
 
 async function query(sql: string): Promise<any[]> {
   const { $ } = await import("bun")
@@ -91,30 +99,30 @@ function SidebarCard(p: { api: TuiPluginApi; id: string }) {
 
   return (
     <box backgroundColor={t().backgroundPanel} flexDirection="column" gap={0} grow={1}>
-      <text fg={t().accent}><b>Token 用量</b></text>
+      <text fg={t().accent}><b>{L().title}</b></text>
       <Show when={tk()}>
         <text>
-          <span style={{ fg: t().text }}>输入 {fmtTrim(tk()!.input)}</span>
+          <span style={{ fg: t().text }}>{L().in} {fmtTrim(tk()!.input)}</span>
           {" / "}
-          <span style={{ fg: t().primary }}>输出 {fmtTrim(tk()!.output)}</span>
+          <span style={{ fg: t().primary }}>{L().out} {fmtTrim(tk()!.output)}</span>
         </text>
         <text>
           <span style={{ fg: t().success }}>
-            缓存 {tk()!.cache.read > 0 ? (tk()!.cache.read / (tk()!.input + tk()!.cache.read) * 100).toFixed(1) + "%" : "0%"}
+             {L().cache} {tk()!.cache.read > 0 ? (tk()!.cache.read / (tk()!.input + tk()!.cache.read) * 100).toFixed(1) + "%" : "0%"}
           </span>
           {" / "}
           <span style={{ fg: t().warning }}>{$(sess()!.cost ?? 0)}</span>
         </text>
       </Show>
       <text fg={t().textMuted}>
-        <span style={{ fg: range() === "today" ? t().accent : t().textMuted }}>今日</span>
+        <span style={{ fg: range() === "today" ? t().accent : t().textMuted }}>{L().t.today}</span>
         {" | "}
-        <span style={{ fg: range() === "7d" ? t().accent : t().textMuted }}>7天</span>
+        <span style={{ fg: range() === "7d" ? t().accent : t().textMuted }}>{L().t["7d"]}</span>
         {" | "}
-        <span style={{ fg: range() === "30d" ? t().accent : t().textMuted }}>30天</span>
+        <span style={{ fg: range() === "30d" ? t().accent : t().textMuted }}>{L().t["30d"]}</span>
       </text>
       <Show when={summaryObj().tok > 0}>
-        <text fg={t().textMuted}>{summaryObj().msgs} 条 · {fmtTrim(summaryObj().tok)} · {$(summaryObj().cost)}</text>
+        <text fg={t().textMuted}>{summaryObj().msgs} {L().req} · {fmtTrim(summaryObj().tok)} · {$(summaryObj().cost)}</text>
       </Show>
       <Show when={mdl().length > 0}>
         <text fg={t().textMuted}>
@@ -143,9 +151,9 @@ function SidebarCard(p: { api: TuiPluginApi; id: string }) {
 const tui: TuiPlugin = async (api) => {
   api.keymap.registerLayer({
     commands: [
-      { name: "token-dashboard.tab-today", title: "今日", category: "Token Dashboard", namespace: "palette", run() { _setRange?.("today") } },
-      { name: "token-dashboard.tab-7d", title: "7天", category: "Token Dashboard", namespace: "palette", run() { _setRange?.("7d") } },
-      { name: "token-dashboard.tab-30d", title: "30天", category: "Token Dashboard", namespace: "palette", run() { _setRange?.("30d") } },
+      { name: "token-dashboard.tab-today", title: "Today", category: "Token Dashboard", namespace: "palette", run() { _setRange?.("today") } },
+      { name: "token-dashboard.tab-7d", title: "7 Days", category: "Token Dashboard", namespace: "palette", run() { _setRange?.("7d") } },
+      { name: "token-dashboard.tab-30d", title: "30 Days", category: "Token Dashboard", namespace: "palette", run() { _setRange?.("30d") } },
     ],
   })
   api.slots.register({
